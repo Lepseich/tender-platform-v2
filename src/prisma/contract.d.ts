@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'0bbd49f39b93cf8240c3cb0d90b4881ed86c3551dc1ae24b854e1bc416489cc7'>;
+  StorageHashBase<'260a7dc28ceeb3ebc3c38b93ba2cb4abb7769d60b63cf315da0aee5cf975e3cd'>;
 export type ExecutionHash =
   ExecutionHashBase<'afda7222883e4b721d38f5d72589b26e92765fe0e89407f295770b05d77ee418'>;
 export type ProfileHash =
@@ -281,8 +281,8 @@ type FieldTypeOverrides = {
       };
       readonly Notification: {
         readonly type: {
-          readonly output: 'BEATEN' | 'APPROVED' | 'REJECTED' | 'EXPIRED';
-          readonly input: 'BEATEN' | 'APPROVED' | 'REJECTED' | 'EXPIRED';
+          readonly output: 'BEATEN' | 'NEW_BID' | 'AWARDED' | 'APPROVED' | 'REJECTED' | 'EXPIRED';
+          readonly input: 'BEATEN' | 'NEW_BID' | 'AWARDED' | 'APPROVED' | 'REJECTED' | 'EXPIRED';
         };
       };
       readonly Tender: {
@@ -326,8 +326,8 @@ type ColumnTypeOverrides = {
     };
     readonly Notification: {
       readonly type: {
-        readonly output: 'BEATEN' | 'APPROVED' | 'REJECTED' | 'EXPIRED';
-        readonly input: 'BEATEN' | 'APPROVED' | 'REJECTED' | 'EXPIRED';
+        readonly output: 'BEATEN' | 'NEW_BID' | 'AWARDED' | 'APPROVED' | 'REJECTED' | 'EXPIRED';
+        readonly input: 'BEATEN' | 'NEW_BID' | 'AWARDED' | 'APPROVED' | 'REJECTED' | 'EXPIRED';
       };
     };
     readonly Tender: {
@@ -927,7 +927,14 @@ type ContractBase = Omit<
             };
             readonly NotificationType: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['BEATEN', 'APPROVED', 'REJECTED', 'EXPIRED'];
+              readonly values: readonly [
+                'BEATEN',
+                'NEW_BID',
+                'AWARDED',
+                'APPROVED',
+                'REJECTED',
+                'EXPIRED',
+              ];
             };
             readonly Role: {
               readonly kind: 'valueSet';
@@ -1420,6 +1427,8 @@ type ContractBase = Omit<
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
               { readonly name: 'BEATEN'; readonly value: 'BEATEN' },
+              { readonly name: 'NEW_BID'; readonly value: 'NEW_BID' },
+              { readonly name: 'AWARDED'; readonly value: 'AWARDED' },
               { readonly name: 'APPROVED'; readonly value: 'APPROVED' },
               { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
               { readonly name: 'EXPIRED'; readonly value: 'EXPIRED' },
@@ -1453,6 +1462,8 @@ type ContractBase = Omit<
           ];
           readonly NotificationType: readonly [
             { readonly name: 'BEATEN'; readonly value: 'BEATEN' },
+            { readonly name: 'NEW_BID'; readonly value: 'NEW_BID' },
+            { readonly name: 'AWARDED'; readonly value: 'AWARDED' },
             { readonly name: 'APPROVED'; readonly value: 'APPROVED' },
             { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
             { readonly name: 'EXPIRED'; readonly value: 'EXPIRED' },

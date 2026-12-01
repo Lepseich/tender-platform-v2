@@ -54,6 +54,14 @@
                 "value": "BEATEN"
               },
               {
+                "name": "NEW_BID",
+                "value": "NEW_BID"
+              },
+              {
+                "name": "AWARDED",
+                "value": "AWARDED"
+              },
+              {
                 "name": "APPROVED",
                 "value": "APPROVED"
               },
@@ -1059,8 +1067,8 @@
             "Notification": {
               "checks": [
                 {
-                  "expression": "\"type\" IN ('BEATEN', 'APPROVED', 'REJECTED', 'EXPIRED')",
-                  "name": "Notification_type_check_f09c698b",
+                  "expression": "\"type\" IN ('BEATEN', 'NEW_BID', 'AWARDED', 'APPROVED', 'REJECTED', 'EXPIRED')",
+                  "name": "Notification_type_check_1de9a18c",
                   "prefix": "Notification_type_check"
                 }
               ],
@@ -1501,6 +1509,8 @@
               "kind": "valueSet",
               "values": [
                 "BEATEN",
+                "NEW_BID",
+                "AWARDED",
                 "APPROVED",
                 "REJECTED",
                 "EXPIRED"
@@ -1530,7 +1540,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "0bbd49f39b93cf8240c3cb0d90b4881ed86c3551dc1ae24b854e1bc416489cc7"
+    "storageHash": "260a7dc28ceeb3ebc3c38b93ba2cb4abb7769d60b63cf315da0aee5cf975e3cd"
   },
   "execution": {
     "executionHash": "afda7222883e4b721d38f5d72589b26e92765fe0e89407f295770b05d77ee418",

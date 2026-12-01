@@ -1,0 +1,102 @@
+// use prisma-8
+
+model User {
+  id            Int                 @id @default(autoincrement()) //айди юзера
+  email         String              @unique //email юзера уникальный
+  passwordHash  String                 
+  username      String?             // Ник или фио, смотря что укажет в профиле позже
+  bids          Bid[]               @relation("UserBids")// Возможность иметь много заявок у одного юзера
+  tenders       Tender[]            @relation("UserTenders")// Возможность иметь много тендеров у одного юзера если роль COMPANY
+
+  hiddenBids    Bid[]               @relation("HiddenBid")
+  hiddenTenders Tender[]            @relation("HiddenTender")
+
+  notifications Notification[] //
+  avatar String?
+  bio    String?
+  role          Role                @default(USER) // дефолт юзер, но можно выбрать компанию при регистрации вместо
+  createdAt     DateTime            @default(now()) @onCreate(now()) // время создания фиксируем
+  deletedAt     DateTime?       // Если null — не удалено, если есть дата — удалено
+  updatedAt     temporal.UpdatedAt  // автоматически обновляет время при любом изменении записи
+}
+
+model Tender {
+  id            Int                @id @default(autoincrement()) //айди тендера
+  title         String             // Название тендера
+  budget        Int                // Начальный бюджет
+  description   String?            // описание, может не быть
+  deadline      DateTime           // дедлайн тендера
+  company       User               @relation("UserTenders", fields: [companyId], references: [id], onDelete: Restrict) // отношение 1 к многим, Юзер от айдишника к companyId привятка 
+  companyId     Int                // айдишка владельца тендера
+  bids          Bid[]              @relation("AllBids")// массив заявок
+  winningBidId  Int?               @unique
+  winningBid    Bid?               @relation("winBid", fields: [winningBidId], references: [id], onDelete: Restrict)  // айдишка ставки что победила
+  hiddenAt      DateTime?          // время мягкого удаления тендера
+
+  notifications Notification[]
+
+  hiddenById    Int?               
+  hiddenBy      User?              @relation("HiddenTender", fields: [hiddenById], references: [id], onDelete: Restrict)
+
+  status        TenderStatus       @default(OPEN)
+  createdAt     DateTime           @default(now()) @onCreate(now()) // время создания фиксируем
+  updatedAt     temporal.UpdatedAt // автоматически обновляет время при любом изменении записи
+}
+
+model Bid {
+  id          Int                @id @default(autoincrement()) //айди заявки
+  description String?            // описание в заявке что шлет юзер
+  amount      Int                // ставка
+  bidder      User               @relation("UserBids", fields: [bidderId], references: [id], onDelete: Restrict) // отношение 1 к многим, Юзер от айдишника к bidderId привятка 
+  tenderId    Int                // айдишник тендера по которому эта заявка
+  bidderId    Int                // айдишка владельца заявки
+  status      BidStatus          @default(PENDING)
+  tender      Tender             @relation("AllBids", fields: [tenderId], references: [id], onDelete: Restrict)
+  wonTender   Tender?            @relation("winBid") // тендер если выйграет заявка
+  hiddenAt    DateTime?          // когда модератор \ админ удалил у юзера мягко заявку
+
+  hiddenById  Int?               
+  hidden      User?              @relation("HiddenBid", fields: [hiddenById], references: [id], onDelete: Restrict)
+
+  createdAt   DateTime           @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt // автоматически обновляет время при любом изменении записи
+
+  @@index([tenderId, status, amount])
+}
+model Notification {
+  id          Int                @id @default(autoincrement()) //айди уведа
+  read        Boolean            @default(false)
+  description String             // описание в уведе
+  userId      Int                // айди владельца
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type        NotificationType          
+  tenderId    Int?               
+  tender      Tender?            @relation(fields: [tenderId], references: [id], onDelete: Cascade)
+  createdAt   DateTime           @default(now()) @onCreate(now())
+}
+enum Role {
+  USER
+  COMPANY
+  MODERATOR
+  ADMIN
+}
+enum TenderStatus {
+  OPEN
+  AWARDED
+  EXPIRED
+  CANCELLED
+}
+enum BidStatus {
+  PENDING 
+  ACCEPTED
+  REJECTED
+  CANCELED
+}
+enum NotificationType {
+  BEATEN    // Участнику: вашу ставку перебили
+  NEW_BID   // Компании: поступила новая ставка на ваш тендер
+  AWARDED   // Компании: тендер завершён по дедлайну, определён победитель
+  APPROVED  // Участнику: ваша ставка победила
+  REJECTED  // Участнику: ваша ставка отклонена / не выиграла / тендер отменён
+  EXPIRED   // Компании: дедлайн истёк без активных ставок
+}

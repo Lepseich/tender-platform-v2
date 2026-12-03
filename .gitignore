@@ -1,7 +1,25 @@
+# dependencies
 node_modules/
+
+# Next.js and build output
+.next/
+out/
 dist/
-.env
-.devin
-.cursor
-.claude
-.agents
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+
+# environment variables: ignore all, keep the template
+.env*
+!.env.example
+
+# editor and AI tool folders
+.devin/
+.cursor/
+.claude/
+.agents/
+
+# logs and OS files
+*.log
+.DS_Store
+Thumbs.db

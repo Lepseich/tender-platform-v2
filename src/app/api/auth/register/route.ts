@@ -1,7 +1,15 @@
 import { z } from "zod";
 import bcrypt from "bcryptjs";
 import { db } from "../../../../prisma/db";
-
+function isUniqueViolation(error: unknown): error is { sqlState: string } {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "sqlState" in error &&
+    typeof error.sqlState === "string" &&
+    error.sqlState === "23505"
+  );
+}
 const UserBody = z.object({
   email: z.string().trim().toLowerCase().email(),
   username: z.string().optional(),
@@ -15,13 +23,13 @@ export async function POST(request: Request) {
     data = await request.json();
   } catch (error) {
     console.error("register failed", error);
-    return Response.json({ error: "error" }, { status: 400 });
+    return Response.json({ error: "Invalid JSON body" }, { status: 400 });
   }
   const parsed = UserBody.safeParse(data);
   if (!parsed.success) {
     console.log("Error of validation", parsed.error.issues);
     return Response.json(
-      { error: "error", issues: parsed.error.issues },
+      { error: "Validation failed", issues: parsed.error.issues },
       { status: 400 },
     );
   }
@@ -48,12 +56,4 @@ export async function POST(request: Request) {
     console.error(error);
     return Response.json({ error: "Internal error" }, { status: 500 });
   }
-}
-function isUniqueViolation(error: unknown): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "sqlState" in error &&
-    error.sqlState === "23505"
-  );
 }

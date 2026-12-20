@@ -7,7 +7,7 @@ import { SignJWT } from "jose";
 const DUMMY_HASH = bcrypt.hashSync("BashdhjjafwaA", 12);
 const secret = new TextEncoder().encode(JWT_SECRET);
 const UserBody = z.object({
-  email: z.email().trim().toLowerCase(),
+  email: z.string().trim().toLowerCase().email(),
   password: z.string().min(1).max(72),
 });
 

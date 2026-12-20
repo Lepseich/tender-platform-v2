@@ -11,7 +11,7 @@ function isUniqueViolation(error: unknown): error is { sqlState: string } {
   );
 }
 const UserBody = z.object({
-  email: z.string().trim().toLowerCase().email(),
+  email: z.email().trim().toLowerCase(),
   username: z.string().optional(),
   password: z.string().min(8, "8 or more characters required").max(72),
   role: z.enum(["USER", "COMPANY", "MODERATOR", "ADMIN"]),

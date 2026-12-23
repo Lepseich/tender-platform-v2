@@ -4,10 +4,11 @@ import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import { JWT_SECRET } from "../../../../lib/env";
 import { SignJWT } from "jose";
+import { emailSchema } from "../../../../lib/schemas";
 const DUMMY_HASH = bcrypt.hashSync("BashdhjjafwaA", 12);
 const secret = new TextEncoder().encode(JWT_SECRET);
 const UserBody = z.object({
-  email: z.string().trim().toLowerCase().email(),
+  email: emailSchema,
   password: z.string().min(1).max(72),
 });
 

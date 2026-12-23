@@ -1,6 +1,7 @@
 import { z } from "zod";
 import bcrypt from "bcryptjs";
 import { db } from "../../../../prisma/db";
+import { emailSchema } from "../../../../lib/schemas";
 function isUniqueViolation(error: unknown): error is { sqlState: string } {
   return (
     typeof error === "object" &&
@@ -11,7 +12,7 @@ function isUniqueViolation(error: unknown): error is { sqlState: string } {
   );
 }
 const UserBody = z.object({
-  email: z.email().trim().toLowerCase(),
+  email: emailSchema,
   username: z.string().optional(),
   password: z.string().min(8, "8 or more characters required").max(72),
   role: z.enum(["USER", "COMPANY", "MODERATOR", "ADMIN"]),
